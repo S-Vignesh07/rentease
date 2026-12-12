@@ -25,9 +25,9 @@ exports.create = async (req, res) => {
   try {
     let imageUrl = 'https://via.placeholder.com/300x200?text=RentEase';
 
-    // Multer + Cloudinary automatically uploads the file and puts the URL in req.file.path
     if (req.file) {
       imageUrl = req.file.path; 
+      console.log("Uploaded to Cloudinary:", imageUrl); // Log for Render
     }
 
     const productData = {
@@ -43,8 +43,9 @@ exports.create = async (req, res) => {
     const product = await Product.create(productData);
     res.status(201).json(product);
   } catch (err) {
-    console.error("Backend Error:", err);
-    res.status(400).json({ message: err.message });
+    console.error("Backend Cloudinary Error:", err); // This prints in Render Logs
+    // This sends the EXACT error to the frontend red box:
+    res.status(500).json({ message: err.message || JSON.stringify(err) }); 
   }
 };
 
