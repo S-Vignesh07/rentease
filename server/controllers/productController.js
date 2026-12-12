@@ -23,21 +23,13 @@ exports.getOne = async (req, res) => {
 
 exports.create = async (req, res) => {
   try {
-    if (!req.file) {
-      return res.status(400).json({ message: 'Please upload an image file.' });
+    let imageUrl = 'https://via.placeholder.com/300x200?text=RentEase';
+
+    // Multer + Cloudinary automatically uploads the file and puts the URL in req.file.path
+    if (req.file) {
+      imageUrl = req.file.path; 
     }
 
-    // 1. Save the image manually to the uploads folder
-    const filename = Date.now() + path.extname(req.file.originalname);
-    const filepath = path.join(__dirname, '../uploads', filename);
-    
-    // Ensure the uploads folder exists
-    if (!fs.existsSync(path.join(__dirname, '../uploads'))) {
-      fs.mkdirSync(path.join(__dirname, '../uploads'));
-    }
-    fs.writeFileSync(filepath, req.file.buffer);
-
-    // 2. Create the product data
     const productData = {
       name: req.body.name,
       category: req.body.category,
@@ -45,13 +37,13 @@ exports.create = async (req, res) => {
       securityDeposit: Number(req.body.securityDeposit),
       stock: Number(req.body.stock) || 1,
       description: req.body.description,
-      image: `http://localhost:5000/uploads/${filename}`
+      image: imageUrl
     };
 
     const product = await Product.create(productData);
     res.status(201).json(product);
   } catch (err) {
-    console.error("Backend Error:", err); // Logs to terminal
+    console.error("Backend Error:", err);
     res.status(400).json({ message: err.message });
   }
 };
