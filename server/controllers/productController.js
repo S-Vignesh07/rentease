@@ -1,10 +1,4 @@
 const Product = require('../models/Product');
-const multer = require('multer');
-const fs = require('fs');
-const path = require('path');
-
-// Use memory storage to parse text fields reliably, then save manually
-const upload = multer({ storage: multer.memoryStorage() });
 
 exports.list = async (req, res) => {
   const { category, search } = req.query;
@@ -25,9 +19,12 @@ exports.create = async (req, res) => {
   try {
     let imageUrl = 'https://via.placeholder.com/300x200?text=RentEase';
 
+    // If multer successfully processed the file, req.file will exist
     if (req.file) {
       imageUrl = req.file.path; 
-      console.log("Uploaded to Cloudinary:", imageUrl); // Log for Render
+      console.log("Uploaded to Cloudinary:", imageUrl); 
+    } else {
+      console.log("No file received by backend.");
     }
 
     const productData = {
@@ -43,9 +40,8 @@ exports.create = async (req, res) => {
     const product = await Product.create(productData);
     res.status(201).json(product);
   } catch (err) {
-    console.error("Backend Cloudinary Error:", err); // This prints in Render Logs
-    // This sends the EXACT error to the frontend red box:
-    res.status(500).json({ message: err.message || JSON.stringify(err) }); 
+    console.error("Backend Error:", err);
+    res.status(500).json({ message: err.message });
   }
 };
 
@@ -58,6 +54,3 @@ exports.remove = async (req, res) => {
   await Product.findByIdAndDelete(req.params.id);
   res.json({ message: 'Deleted' });
 };
-
-// Export the upload middleware from here so we can use it in routes
-exports.uploadMiddleware = upload.single('image');

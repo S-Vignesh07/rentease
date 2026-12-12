@@ -5,6 +5,7 @@ const prod = require('../controllers/productController');
 const order = require('../controllers/orderController');
 const ticket = require('../controllers/ticketController');
 const admin = require('../controllers/adminController');
+const upload = require('../middleware/upload'); // Import multer directly
 
 // Auth
 router.post('/auth/register', auth.register);
@@ -15,8 +16,8 @@ router.get('/auth/me', protect, auth.me);
 router.get('/products', prod.list);
 router.get('/products/:id', prod.getOne);
 
-// Use the uploadMiddleware directly from the controller file
-router.post('/products', protect, adminOnly, prod.uploadMiddleware, prod.create);
+// Use multer directly here!
+router.post('/products', protect, adminOnly, upload.single('image'), prod.create);
 router.put('/products/:id', protect, adminOnly, prod.update);
 router.delete('/products/:id', protect, adminOnly, prod.remove);
 
