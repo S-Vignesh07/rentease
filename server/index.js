@@ -1,24 +1,21 @@
-require('dotenv').config();
-const express = require('express');
-const cors = require('cors');
-const connectDB = require('./config/db');
-const routes = require('./routes');
+const allowedOrigins = [
+  'http://localhost:5173', // Keep for local testing
+  'http://localhost:5174', // Keep for local admin testing
+  'https://rentease-8kttkqai7-vicky-165c.vercel.app' // Your live Vercel frontend
+];
 
-const app = express();
 app.use(cors({
-  origin: [process.env.CLIENT_URL, process.env.ADMIN_URL],
-  credentials: true
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps or Postman)
+    if (!origin) return callback(null, true);
+    
+    if (allowedOrigins.indexOf(origin) === -1) {
+      const msg = 'The CORS policy for this site does not allow access from the specified Origin.';
+      return callback(new Error(msg), false);
+    }
+    return callback(null, true);
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
-app.use(express.json());
-const path = require('path');
-
-app.use(express.json());
-// Add this to serve static files:
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-app.use('/api', routes);
-app.get('/', (_, res) => res.send('RentEase API running ✅'));
-
-const PORT = process.env.PORT || 5000;
-connectDB().then(() => {
-  app.listen(PORT, () => console.log(`🚀 Server on http://localhost:${PORT}`));
-});
