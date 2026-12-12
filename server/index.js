@@ -41,7 +41,7 @@ connectDB().then(async () => {
     const Product = require('./models/Product');
     
     // Delete the admin user if they exist (to fix broken passwords/old data)
-    await User.deleteMany({ email: 'admin@rentease.com' });
+    
 
     // Create a fresh admin
     console.log('Creating fresh admin user...');
