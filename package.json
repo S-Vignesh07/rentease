@@ -2,8 +2,8 @@
   "name": "rentease-monorepo",
   "version": "1.0.0",
   "scripts": {
-    "install-all": "cd server && npm install && cd ../client && npm install",
-    "build": "cd client && npm run build",
+    "install-all": "cd server && npm install && cd ../client && npm install && cd ../admin && npm install",
+    "build": "cd client && npm run build && cd ../admin && npm run build",
     "start": "cd server && node index.js"
   }
 }
