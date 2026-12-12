@@ -40,17 +40,23 @@ connectDB().then(async () => {
     const User = require('./models/User');
     const Product = require('./models/Product');
     
-    const userCount = await User.countDocuments();
-    if (userCount === 0) {
-      console.log('Empty database detected. Seeding admin and products...');
-      await User.create({
-        name: 'Admin', 
-        email: 'admin@rentease.com', 
-        password: 'admin123',
-        role: 'admin', 
-        phone: '9999999999'
-      });
+    // Delete the admin user if they exist (to fix broken passwords/old data)
+    await User.deleteMany({ email: 'admin@rentease.com' });
 
+    // Create a fresh admin
+    console.log('Creating fresh admin user...');
+    await User.create({
+      name: 'Admin', 
+      email: 'admin@rentease.com', 
+      password: 'admin123',
+      role: 'admin', 
+      phone: '9999999999'
+    });
+
+    // Check if products exist, if not, seed them
+    const productCount = await Product.countDocuments();
+    if (productCount === 0) {
+      console.log('Seeding products...');
       await Product.insertMany([
         { name: 'Single Bed (Wooden)', category: 'Furniture', subCategory: 'Bed', monthlyRent: 699, securityDeposit: 1400, stock: 10, description: 'Sturdy single bed, perfect for students.' },
         { name: '2-Seater Sofa', category: 'Furniture', subCategory: 'Sofa', monthlyRent: 899, securityDeposit: 1800, stock: 6, description: 'Comfortable fabric sofa.' },
@@ -59,10 +65,8 @@ connectDB().then(async () => {
         { name: 'Washing Machine 6.5kg', category: 'Appliance', subCategory: 'Washing Machine', monthlyRent: 999, securityDeposit: 2000, stock: 7, description: 'Front-load, fully automatic.' },
         { name: 'Smart TV 32"', category: 'Appliance', subCategory: 'TV', monthlyRent: 799, securityDeposit: 1600, stock: 5, description: 'HD LED TV with apps.' }
       ]);
-      console.log('✅ Seeded Admin and Products successfully!');
-    } else {
-      console.log('Database already has users. Skipping seed.');
     }
+    console.log('✅ Admin user refreshed and products checked!');
   } catch (error) {
     console.error('Seed error:', error);
   }
