@@ -1,18 +1,40 @@
-// ... (API routes)
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const connectDB = require('./config/db');
 
-// 1. Serve the Customer React App (Main domain)
+// 1. Initialize Express
+const app = express();
+
+// 2. Middleware
+app.use(cors());
+app.use(express.json());
+
+// 3. API Routes (Must be first)
+app.use('/api', require('./routes/index'));
+
+// 4. Serve Customer App (Root URL)
 app.use(express.static(path.join(__dirname, '../client/dist')));
 
-// 2. Serve the Admin React App (At /admin route)
+// 5. Serve Admin App (At /admin URL)
 app.use('/admin', express.static(path.join(__dirname, '../admin/dist')));
 
-// 3. Catch-all for Customer App
+// 6. Catch-all for Customer App (Any non-API, non-admin route)
 app.use((req, res, next) => {
-  if (req.originalUrl.startsWith('/api') || req.originalUrl.startsWith('/admin')) return next();
+  if (req.originalUrl.startsWith('/api') || req.originalUrl.startsWith('/admin')) {
+    return next();
+  }
   res.sendFile(path.join(__dirname, '../client/dist/index.html'));
 });
 
-// 4. Catch-all for Admin App
+// 7. Catch-all for Admin App
 app.use('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, '../admin/dist/index.html'));
+});
+
+// 8. Start Server
+const PORT = process.env.PORT || 5000;
+connectDB().then(() => {
+  app.listen(PORT, () => console.log(`🚀 Server on http://localhost:${PORT}`));
 });
