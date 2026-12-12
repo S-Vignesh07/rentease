@@ -1,21 +1,24 @@
+const cors = require('cors');
+
 const allowedOrigins = [
-  'http://localhost:5173', // Keep for local testing
-  'http://localhost:5174', // Keep for local admin testing
-  'https://rentease-8kttkqai7-vicky-165c.vercel.app' // Your live Vercel frontend
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'https://rentease-8kttkqai7-vicky-165c.vercel.app' // Your Vercel URL
 ];
 
-app.use(cors({
+const corsOptions = {
   origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps or Postman)
     if (!origin) return callback(null, true);
-    
     if (allowedOrigins.indexOf(origin) === -1) {
-      const msg = 'The CORS policy for this site does not allow access from the specified Origin.';
-      return callback(new Error(msg), false);
+      return callback(new Error('CORS policy does not allow this origin.'), false);
     }
     return callback(null, true);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
-}));
+};
+
+app.use(cors(corsOptions));
+// This line explicitly handles preflight requests
+app.options('*', cors(corsOptions)); 
