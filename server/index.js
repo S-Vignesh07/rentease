@@ -1,33 +1,13 @@
-const cors = require('cors');
-
-const allowedOrigins = [
-  'http://localhost:5173',
-  'http://localhost:5174',
-  'https://rentease-8kttkqai7-vicky-165c.vercel.app' // Your Vercel URL
-];
-
-const corsOptions = {
-  origin: function (origin, callback) {
-    if (!origin) return callback(null, true);
-    if (allowedOrigins.indexOf(origin) === -1) {
-      return callback(new Error('CORS policy does not allow this origin.'), false);
-    }
-    return callback(null, true);
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-};
-
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const path = require('path'); // ADD THIS
-require('dotenv').config();
+const path = require('path');
+const connectDB = require('./config/db');
 
 const app = express();
 
-// Keep CORS minimal for local dev, though it won't matter much in prod
-app.use(cors()); 
+// Standard CORS (Allowed for all since frontend/backend share a domain now)
+app.use(cors());
 app.use(express.json());
 
 // 1. Mount your API routes FIRST
@@ -37,11 +17,14 @@ app.use('/api', require('./routes/index'));
 app.use(express.static(path.join(__dirname, '../client/dist')));
 
 // 3. Handle any non-API route by sending the React index.html
-app.get('*', (req, res) => {
+// Note: Using a generic middleware instead of '*' to prevent Express 5 crashes
+app.use((req, res, next) => {
+  if (req.originalUrl.startsWith('/api')) return next(); // Let API routes handle themselves
   res.sendFile(path.join(__dirname, '../client/dist/index.html'));
 });
 
+// 4. Start the server and connect to Database
 const PORT = process.env.PORT || 5000;
-// ... rest of your database connection and server start
-// This line explicitly handles preflight requests
-app.options('*', cors(corsOptions)); 
+connectDB().then(() => {
+  app.listen(PORT, () => console.log(`🚀 Server on http://localhost:${PORT}`));
+});
